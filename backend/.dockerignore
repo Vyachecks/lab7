@@ -1,0 +1,6 @@
+.env
+.venv
+.pdm-python
+__pycache__
+*.pyc
+.git
