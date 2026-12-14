@@ -1,0 +1,50 @@
+name: Full tests
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      PYTHONPATH: src
+      SERVER_ADDR: '0.0.0.0'
+      SERVER_PORT: '8080'
+      DB_ADDR: '127.0.0.1'
+      DB_PORT: '5432'
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: devopsLabs
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: devopsLabs
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d devopsLabs"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install pdm
+          pdm sync
+      - name: Initialize database
+        run: pdm run python -c "from user_backend.__main__ import initdb; initdb()"
+      - name: Run tests
+        run: pdm run python -m pytest tests/
