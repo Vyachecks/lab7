@@ -15,6 +15,7 @@ router = APIRouter()
     responses={404: {"detail": "User not found"}}
 )
 async def get_user(user_id: int):
+    raise HTTPException(status_code=500, detail="Regression error")
     q = select(User).where(User.id == user_id)
 
     with Database() as db:
